@@ -1,9 +1,13 @@
+from __future__ import annotations
+
+import logging
 import time
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
+from typing import Any
 
-from google.cloud import bigquery
+log = logging.getLogger(__name__)
 
 
 def new_run_id() -> str:
@@ -11,9 +15,9 @@ def new_run_id() -> str:
 
 
 class RunTracker:
-    """Acumula métricas por etapa e grava em ops.pipeline_runs (append)."""
+    """Acumula métricas por etapa em ops.pipeline_runs (append)."""
 
-    def __init__(self, client: bigquery.Client, table: str, run_id: str, pipeline: str):
+    def __init__(self, client: Any, table: str, run_id: str, pipeline: str):
         self.client = client
         self.table = table
         self.run_id = run_id
@@ -21,7 +25,12 @@ class RunTracker:
 
     @contextmanager
     def step(self, name: str):
-        metrics = {"rows_in": None, "rows_out": None, "bytes_processed": None}
+        metrics = {
+            "rows_in": None,
+            "rows_out": None,
+            "bytes_processed": None,
+            "latency_ms": None,
+        }
         started = datetime.now(timezone.utc)
         t0 = time.perf_counter()
         status, error = "success", None
@@ -31,7 +40,13 @@ class RunTracker:
             status, error = "failed", f"{type(exc).__name__}: {exc}"[:1000]
             raise
         finally:
-            self._save(name, started, time.perf_counter() - t0, status, error, metrics)
+            try:
+                self._save(name, started, time.perf_counter() - t0, status, error, metrics)
+            except Exception:
+                # Nunca substitui a exceção original da etapa pela falha de telemetria.
+                if status == "success":
+                    raise
+                log.exception("Não foi possível persistir a falha da etapa %s", name)
 
     def _save(self, step, started, duration, status, error, metrics):
         row = {
@@ -46,4 +61,4 @@ class RunTracker:
         }
         errors = self.client.insert_rows_json(self.table, [row])
         if errors:
-            raise RuntimeError(f"erro ao gravar métricas de execução: {errors}")
+            raise RuntimeError(f"erro ao gravar métricas de execução: {errors[:3]}")

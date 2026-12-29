@@ -1,29 +1,27 @@
-# Como trabalhamos
+# Desenvolvimento
 
-## Branches
+## Preparar o ambiente
 
-- `main` é protegida e só recebe merge via PR.
-- Uma branch por issue: `feat/12-producer-pubsub`, `fix/30-join-uf`, `docs/44-readme`.
-
-## Commits
-
-Mensagens curtas no imperativo, referenciando a issue:
-
-```
-feat: extrai tabela municipio para bronze (#9)
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip install -e .
 ```
 
-## Pull requests
+## Verificações locais
 
-- Pelo menos 1 revisão de outra pessoa do grupo antes do merge.
-- CI precisa estar verde.
-- Se a PR muda algo que o README descreve, atualizar o README na mesma PR.
+```powershell
+.\.venv\Scripts\python.exe -m compileall -q src tests
+.\.venv\Scripts\python.exe -m pytest -q
+ruff check src tests
+```
 
-## Project board
+Atualize os testes quando alterar transformações, regras de qualidade, schemas ou comportamento da ingestão. Mudanças na estrutura ou no significado das tabelas também devem ser refletidas no README e na documentação técnica.
 
-Fluxo das colunas: `Todo` -> `In Progress` -> `Done`.
-Ao pegar uma tarefa, preencha o campo Responsável e mova para In Progress. A issue fecha quando a PR com `Closes #N` for mergeada.
+## Execuções em nuvem
 
-## Credenciais
+Ao validar uma alteração no GCP, registre o comando executado, o identificador do job, os bytes processados, a contagem de linhas e o resultado do Quality Gate. Não use evidência local como prova de execução em nuvem.
 
-Nada de chave, token ou JSON de service account no repositório. Use `.env` (já está no `.gitignore`).
+## Credenciais e arquivos locais
+
+Não inclua no repositório arquivos `.env`, chaves de service account, tokens, arquivos de estado do Terraform ou variáveis locais com dados de acesso. Use `.env.example` como referência de configuração.

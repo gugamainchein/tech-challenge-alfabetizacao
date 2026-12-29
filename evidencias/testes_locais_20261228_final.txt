@@ -1,0 +1,14 @@
+Testes locais — Silver 1.4.2
+Data: 28/12/2026
+
+Comando:
+python -m pytest -q
+
+Resultado:
+61 passed in 0.28s
+
+A coleta independente (`python -m pytest --collect-only -q`) encontrou 61 testes.
+
+Ruff não foi executado nesta revisão porque o comando não estava disponível no ambiente. A verificação de lint permanece configurada no workflow de CI do GitHub.
+
+A suíte foi executada novamente após a inclusão do log e do relatório da execução GCP `20261228T231036-f724ec`. Não houve alterações no código-fonte, nos SQLs, nas regras de qualidade ou na infraestrutura nesta atualização.

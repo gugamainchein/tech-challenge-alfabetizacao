@@ -1,3 +1,4 @@
+# Python / build artifacts
 .venv/
 __pycache__/
 *.pyc
@@ -5,21 +6,44 @@ __pycache__/
 .ruff_cache/
 *.egg-info/
 
-.env
+# Environment and secrets
+.env*
+!.env.example
+/gcp/
+/gcp-keys/
 *.json.key
 *-sa.json
+*service-account*.json
 credentials*.json
+application_default_credentials.json
+*.pem
+*.p12
+*.pfx
+*.key
 
+# Local data and generated files
 data/
 *.parquet
 
+# Terraform local state and plans
 .terraform/
 *.tfstate
 *.tfstate.*
 *.tfvars
 !example.tfvars
+infra/terraform/plan.txt
+*.tfplan
+terraform.tfvars
 
+# Editors / OS
 .ipynb_checkpoints/
 .DS_Store
 .idea/
 .vscode/
+*.bak
+
+# Keep execution evidence logs under evidencias versionable
+*.log
+!evidencias/*.log
+!evidencias/batch.log
+evidencias/assinatura.png

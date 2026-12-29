@@ -1,0 +1,24 @@
+{
+  "run_id": "run1",
+  "transform_version": "2.0.0",
+  "quality_checks": 91,
+  "quality_passed": 86,
+  "quality_failed": 5,
+  "bytes_processed": 4362,
+  "published": true,
+  "published_tables": [
+    "p.silver.dicionario",
+    "p.silver.alunos",
+    "p.silver.municipio",
+    "p.silver.uf",
+    "p.silver.meta_alfabetizacao_brasil",
+    "p.silver.meta_alfabetizacao_uf",
+    "p.silver.meta_alfabetizacao_municipio",
+    "p.silver.metas_long",
+    "p.silver.perfil_alunos_geografia",
+    "p.silver.indicadores_integrados",
+    "p.silver.indicador_microdados_municipio",
+    "p.silver.validacao_microdados",
+    "p.silver.eventos_stream_deduplicados"
+  ]
+}

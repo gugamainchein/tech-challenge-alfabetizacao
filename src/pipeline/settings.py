@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import os
 from dataclasses import dataclass
 from functools import lru_cache
@@ -18,6 +20,10 @@ class Settings:
     topic: str
     subscription: str
     alert_webhook: str | None
+    max_query_bytes_billed: int
+    max_silver_bytes_billed: int
+    max_batch_bytes_billed: int
+    dlq_topic: str
     config: dict
 
     def table(self, layer: str, name: str) -> str:
@@ -37,10 +43,22 @@ def _required(var: str) -> str:
 
 
 @lru_cache
+
 def get_settings() -> Settings:
     load_dotenv(ROOT / ".env")
     with open(ROOT / "config" / "pipeline.yaml", encoding="utf-8") as f:
         config = yaml.safe_load(f)
+
+    # Limite preventivo por job. O valor é configurável e não representa orçamento mensal.
+    max_bytes = int(os.getenv("MAX_QUERY_BYTES_BILLED", "1000000000"))
+    if max_bytes <= 0:
+        raise ValueError("MAX_QUERY_BYTES_BILLED precisa ser maior que zero")
+    max_silver_bytes = int(os.getenv("MAX_SILVER_BYTES_BILLED", "2000000000"))
+    if max_silver_bytes <= 0:
+        raise ValueError("MAX_SILVER_BYTES_BILLED precisa ser maior que zero")
+    max_batch_bytes = int(os.getenv("MAX_BATCH_BYTES_BILLED", "2000000000"))
+    if max_batch_bytes <= 0:
+        raise ValueError("MAX_BATCH_BYTES_BILLED precisa ser maior que zero")
 
     return Settings(
         project_id=_required("GCP_PROJECT_ID"),
@@ -50,5 +68,9 @@ def get_settings() -> Settings:
         topic=os.getenv("PUBSUB_TOPIC", "alfabetizacao-eventos"),
         subscription=os.getenv("PUBSUB_SUBSCRIPTION", "alfabetizacao-eventos-sub"),
         alert_webhook=os.getenv("ALERT_WEBHOOK_URL") or None,
+        max_query_bytes_billed=max_bytes,
+        max_silver_bytes_billed=max_silver_bytes,
+        max_batch_bytes_billed=max_batch_bytes,
+        dlq_topic=os.getenv("PUBSUB_DLQ_TOPIC", "alfabetizacao-eventos-dlq"),
         config=config,
     )

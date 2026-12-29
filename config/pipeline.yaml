@@ -2,7 +2,7 @@ source:
   project: basedosdados
   dataset: br_inep_avaliacao_alfabetizacao
 
-# "*" só até a exploração definir as colunas que vamos usar (custo de scan)
+# A Bronze preserva todas as colunas de origem; a seleção de campos ocorre nas camadas tratadas.
 tables:
   alunos:
     columns: "*"
@@ -22,9 +22,32 @@ tables:
 datasets:
   bronze: bronze
   silver: silver
+  silver_work: silver_work
   gold: gold
   ops: ops
 
 quality:
+  # Limite provisório do projeto; deve ser revisado depois de medir correspondência real.
   # limiar mínimo da taxa de correspondência dos joins, justificar em docs/qualidade.md
   join_match_min: 0.98
+  coverage_minimum: 0.95
+  # O perfil por microdados é uma dimensão complementar; o baseline GCP 2.0.4 foi 52,12%.
+  # O piso de 50% tolera variação pequena sem aceitar perda ampla de cobertura.
+  profile_match_min: 0.50
+  # No recálculo, ao menos 98% das linhas devem encontrar taxa oficial no join de validação.
+  microdata_official_match_min: 0.98
+
+
+streaming:
+  batch_size: 200              # quantas mensagens o consumidor puxa por micro-lote
+  default_year: 2025           # ano padrão dos eventos simulados
+  default_serie: 2             # 2º ano do ensino fundamental (foco da alfabetização)
+  default_network: "5"      # Pública (Estadual e Municipal), conforme o dicionário consultado
+  dup_rate: 0.05               # 5% de eventos duplicados de propósito para testar dedup
+  bad_rate: 0.03               # 3% de eventos inválidos de propósito para testar rejeição/DLQ
+  municipality_sample:        # Municípios usados apenas na simulação de eventos
+    - "3550308"
+    - "3304557"
+    - "3106200"
+    - "4106902"
+    - "2927408"

@@ -1,0 +1,15 @@
+{
+  "01_dicionario.sql": "9e53a68a9c527256a57f7d6565f70cc11fc16708795bb75b6befe4ead610e249",
+  "02_alunos.sql": "f2f24dbd514990dbb63ca3981cacfd892ac1a395bbeb4b5193446030d98f3f06",
+  "03_municipio.sql": "f48a0d1219c6405689970083d576fec1c65641b83255ef09f2b19a28b65829e1",
+  "04_uf.sql": "eea4d3ab87ffda54d56d5cb358c0ae804151e4b2f423efedb85660112e8f1698",
+  "05_meta_brasil.sql": "c808c49e586fb006ec5d20fce28e4dd638bc6ff740bf531eec201759a14a50c3",
+  "06_meta_uf.sql": "9ff5d20a85edc7f6a88f06e145a3acb37581a2af199dba3a125d106c314ab418",
+  "07_meta_municipio.sql": "165ecbf1faa1acc726704eada3c54b0969576792d1b2f289adfef0563578c6f7",
+  "08_metas_long.sql": "fecadb4e1016a6c7cc6119eef498614fe5e317f5a5e21a0960b9a7c72a19f5da",
+  "09_perfil_alunos_geografia.sql": "8cc6f9a3cc385c3631cd0fd6663845138f2505ed5c5056aff13f6433dba36e33",
+  "10_indicadores_integrados.sql": "4650bedef24f5bede5a4970698a4ea19d3b5e6f49e3f7d5d004f1cfa18387df1",
+  "11_indicador_microdados_municipio.sql": "eaaf86c3547bb0eb30c33d7387c9524767e7f2a6ad136c050bccabae3e55c8aa",
+  "12_validacao_microdados.sql": "ba1ee7f5155094859ceb445ef0581debc508b2fe3b6aac2b5fe0faafee9ad9f1",
+  "13_eventos_stream_deduplicados.sql": "40d1855c889b685938e2420ec0cd160aa19f2c499a102e3b96b0763239215757"
+}

@@ -1,0 +1,5 @@
+REGISTRO HISTÓRICO — revisão anterior do projeto (não é a validação final 1.4.2).
+
+Comando: python -m pytest -q
+..........................................................               [100%]
+58 passed in 0.14s

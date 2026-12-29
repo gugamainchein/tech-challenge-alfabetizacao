@@ -1,15 +1,5 @@
-# Evidências de execução
+# Evidências da pipeline
 
-Organizar por data de execução: `evidencias/AAAA-MM-DD/`.
+Os logs e capturas desta pasta registram execuções reais anteriores do projeto. A evidência mais recente da Silver no GCP é a execução 2.0.4 documentada em [README_SILVER.md](README_SILVER.md). A versão de código 2.0.6 foi revisada localmente, mas ainda não foi executada novamente no BigQuery.
 
-O que guardar:
-
-- [ ] job ids do BigQuery (export bronze, silver, gold)
-- [ ] prints do console (GCS com as partições, datasets, Pub/Sub)
-- [ ] contagem de linhas por tabela em cada camada
-- [ ] consulta em `ops.pipeline_runs` mostrando várias execuções acumuladas
-- [ ] consulta em `ops.dq_results`, incluindo uma execução reprovada
-- [ ] log/print do pipeline parando numa regra bloqueante
-- [ ] alerta de falha recebido (e-mail ou webhook)
-- [ ] latência medida no streaming
-- [ ] dry runs usados na estimativa de custo
+A execução batch, as telas de GCS/PubSub e as métricas operacionais são evidências históricas de suas respectivas datas; consulte os arquivos `.md` para saber o escopo de cada uma. Fixtures sintéticas de testes ficam em `tests/fixtures/`, não nesta pasta.

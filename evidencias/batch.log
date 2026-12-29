@@ -1,0 +1,28 @@
+2026-12-24 21:45:14,575 INFO pipeline.ingestion.batch alunos: dry run estima 423.4 MB
+2026-12-24 21:45:22,046 INFO pipeline alunos exportada, job e8d762ef-dc71-4695-a93c-71b09e7c7aa5
+2026-12-24 21:45:22,456 ERROR pipeline execução 20261225T004513-381840 falhou
+Traceback (most recent call last):
+  File "C:\Users\Luana\Dropbox\PC\Downloads\tech-challenge-alfabetizacao-main\tech-challenge-alfabetizacao-main\src\pipeline\run.py", line 51, in main
+    with tracker.step(f"bronze:{table}") as m:
+  File "C:\Python310\lib\contextlib.py", line 142, in __exit__
+    next(self.gen)
+  File "C:\Users\Luana\Dropbox\PC\Downloads\tech-challenge-alfabetizacao-main\tech-challenge-alfabetizacao-main\src\pipeline\monitoring\runs.py", line 41, in step
+    self._save(name, started, time.perf_counter() - t0, status, error, metrics)
+  File "C:\Users\Luana\Dropbox\PC\Downloads\tech-challenge-alfabetizacao-main\tech-challenge-alfabetizacao-main\src\pipeline\monitoring\runs.py", line 54, in _save
+    errors = self.client.insert_rows_json(self.table, [row])
+  File "C:\Users\Luana\Dropbox\PC\Downloads\tech-challenge-alfabetizacao-main\tech-challenge-alfabetizacao-main\.venv\lib\site-packages\google\cloud\bigquery\client.py", line 4194, in insert_rows_json
+    response = self._call_api(
+  File "C:\Users\Luana\Dropbox\PC\Downloads\tech-challenge-alfabetizacao-main\tech-challenge-alfabetizacao-main\.venv\lib\site-packages\google\cloud\bigquery\client.py", line 998, in _call_api
+    return call()
+  File "C:\Users\Luana\Dropbox\PC\Downloads\tech-challenge-alfabetizacao-main\tech-challenge-alfabetizacao-main\.venv\lib\site-packages\google\api_core\retry\retry_unary.py", line 295, in retry_wrapped_func
+    return retry_target(
+  File "C:\Users\Luana\Dropbox\PC\Downloads\tech-challenge-alfabetizacao-main\tech-challenge-alfabetizacao-main\.venv\lib\site-packages\google\api_core\retry\retry_unary.py", line 157, in retry_target
+    next_sleep = _retry_error_helper(
+  File "C:\Users\Luana\Dropbox\PC\Downloads\tech-challenge-alfabetizacao-main\tech-challenge-alfabetizacao-main\.venv\lib\site-packages\google\api_core\retry\retry_base.py", line 215, in _retry_error_helper
+    raise final_exc from source_exc
+  File "C:\Users\Luana\Dropbox\PC\Downloads\tech-challenge-alfabetizacao-main\tech-challenge-alfabetizacao-main\.venv\lib\site-packages\google\api_core\retry\retry_unary.py", line 148, in retry_target
+    result = target()
+  File "C:\Users\Luana\Dropbox\PC\Downloads\tech-challenge-alfabetizacao-main\tech-challenge-alfabetizacao-main\.venv\lib\site-packages\google\cloud\_http\__init__.py", line 572, in api_request
+    raise exceptions.from_http_response(response)
+google.api_core.exceptions.NotFound: 404 POST https://bigquery.googleapis.com/bigquery/v2/projects/tech-challenge-2fase/datasets/ops/tables/pipeline_runs/insertAll?prettyPrint=false: Not found: Dataset tech-challenge-2fase:ops
+2026-12-24 21:45:22,563 WARNING pipeline.monitoring.alerts ALERT_WEBHOOK_URL vazio, notificação não enviada

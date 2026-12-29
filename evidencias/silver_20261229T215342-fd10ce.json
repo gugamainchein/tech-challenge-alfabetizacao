@@ -1,0 +1,12 @@
+{
+  "run_id": "20261229T215342-fd10ce",
+  "transform_version": "2.0.6",
+  "quality_checks": 138,
+  "quality_passed": 135,
+  "quality_failed": 3,
+  "bytes_processed": 2194360856,
+  "published": false,
+  "blocking": [
+    "cobertura_minima_meta_municipio[indicadores_integrados] = 0.976160029229083"
+  ]
+}

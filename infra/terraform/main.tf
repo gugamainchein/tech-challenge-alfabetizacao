@@ -36,10 +36,13 @@ resource "google_storage_bucket" "lake" {
 }
 
 resource "google_bigquery_dataset" "layers" {
-  for_each   = toset(["bronze", "silver", "gold", "ops"])
+  for_each   = toset(["bronze", "silver", "silver_work", "gold", "ops"])
   dataset_id = each.key
   location   = var.bq_location
   labels     = local.labels
+
+  # A área temporária não deve acumular tabelas de execuções antigas.
+  default_table_expiration_ms = each.key == "silver_work" ? 604800000 : null
 }
 
 resource "google_pubsub_topic" "eventos" {
@@ -65,7 +68,86 @@ resource "google_pubsub_subscription" "eventos" {
   }
 }
 
-# TODO tabelas ops.pipeline_runs e ops.dq_results
 # TODO log-based metric + alert policy de falha
 # TODO budget alert (precisa do billing account)
 # TODO Cloud Run Job + Workflows + Scheduler
+
+
+# --- INCLUSÃO (STREAMING & OBSERVABILIDADE) ---
+resource "google_bigquery_table" "eventos_stream" {
+  dataset_id = google_bigquery_dataset.layers["bronze"].dataset_id
+  table_id   = "eventos_stream"
+  labels     = local.labels
+  depends_on = [google_bigquery_dataset.layers]
+
+  schema = jsonencode([
+    { name = "event_id", type = "STRING", mode = "REQUIRED" },
+    { name = "event_type", type = "STRING", mode = "REQUIRED" },
+    { name = "produced_at", type = "TIMESTAMP", mode = "NULLABLE" },
+    { name = "id_municipio", type = "STRING", mode = "NULLABLE" },
+    { name = "ano", type = "INTEGER", mode = "NULLABLE" },
+    { name = "rede", type = "STRING", mode = "NULLABLE" },
+    { name = "serie", type = "INTEGER", mode = "NULLABLE" },
+    { name = "valor", type = "FLOAT", mode = "NULLABLE" },
+    { name = "origem", type = "STRING", mode = "NULLABLE" },
+    { name = "latency_ms", type = "FLOAT", mode = "NULLABLE" },
+    { name = "ingested_at", type = "TIMESTAMP", mode = "NULLABLE" }
+  ])
+}
+
+resource "google_bigquery_table" "eventos_invalidos" {
+  dataset_id = google_bigquery_dataset.layers["bronze"].dataset_id
+  table_id   = "eventos_invalidos"
+  labels     = local.labels
+  depends_on = [google_bigquery_dataset.layers]
+
+  schema = jsonencode([
+    { name = "message_id", type = "STRING", mode = "NULLABLE" },
+    { name = "payload", type = "STRING", mode = "NULLABLE" },
+    { name = "error", type = "STRING", mode = "NULLABLE" },
+    { name = "ingested_at", type = "TIMESTAMP", mode = "NULLABLE" }
+  ])
+}
+
+resource "google_bigquery_table" "pipeline_runs" {
+  dataset_id = google_bigquery_dataset.layers["ops"].dataset_id
+  table_id   = "pipeline_runs"
+  labels     = local.labels
+  depends_on = [google_bigquery_dataset.layers]
+
+  schema = jsonencode([
+    { name = "run_id", type = "STRING", mode = "REQUIRED" },
+    { name = "pipeline", type = "STRING", mode = "REQUIRED" },
+    { name = "step", type = "STRING", mode = "REQUIRED" },
+    { name = "started_at", type = "TIMESTAMP", mode = "REQUIRED" },
+    { name = "duration_s", type = "FLOAT", mode = "NULLABLE" },
+    { name = "status", type = "STRING", mode = "REQUIRED" },
+    { name = "error", type = "STRING", mode = "NULLABLE" },
+    { name = "rows_in", type = "INTEGER", mode = "NULLABLE" },
+    { name = "rows_out", type = "INTEGER", mode = "NULLABLE" },
+    { name = "bytes_processed", type = "INTEGER", mode = "NULLABLE" },
+    { name = "latency_ms", type = "FLOAT", mode = "NULLABLE" }
+  ])
+}
+# --- FIM INCLUSÃO (STREAMING & OBSERVABILIDADE) ---
+
+resource "google_bigquery_table" "dq_results" {
+  dataset_id = google_bigquery_dataset.layers["ops"].dataset_id
+  table_id   = "dq_results"
+  labels     = local.labels
+  depends_on = [google_bigquery_dataset.layers]
+
+  schema = jsonencode([
+    { name = "run_id", type = "STRING", mode = "REQUIRED" },
+    { name = "layer", type = "STRING", mode = "REQUIRED" },
+    { name = "checked_at", type = "TIMESTAMP", mode = "REQUIRED" },
+    { name = "check_name", type = "STRING", mode = "REQUIRED" },
+    { name = "table_name", type = "STRING", mode = "REQUIRED" },
+    { name = "severity", type = "STRING", mode = "REQUIRED" },
+    { name = "passed", type = "BOOL", mode = "REQUIRED" },
+    { name = "metric_value", type = "FLOAT", mode = "NULLABLE" },
+    { name = "min_value", type = "FLOAT", mode = "NULLABLE" },
+    { name = "max_value", type = "FLOAT", mode = "NULLABLE" },
+    { name = "error", type = "STRING", mode = "NULLABLE" }
+  ])
+}

@@ -1,7 +1,7 @@
 PY ?= python
 export PYTHONPATH := src
 
-.PHONY: install test lint batch silver gold produce consume
+.PHONY: install test lint batch silver produce consume
 
 install:
 	$(PY) -m pip install -r requirements-dev.txt
@@ -17,9 +17,6 @@ batch:
 
 silver:
 	$(PY) -m pipeline.run silver
-
-gold:
-	$(PY) -m pipeline.run gold
 
 produce:
 	$(PY) -m pipeline.run produce --n 500

@@ -1,0 +1,24 @@
+{
+  "run_id": "20261229T215024-e3ebeb",
+  "transform_version": "2.0.6",
+  "quality_checks": 138,
+  "quality_passed": 136,
+  "quality_failed": 2,
+  "bytes_processed": 2194361504,
+  "published": true,
+  "published_tables": [
+    "tech-challenge-2fase.silver.dicionario",
+    "tech-challenge-2fase.silver.alunos",
+    "tech-challenge-2fase.silver.municipio",
+    "tech-challenge-2fase.silver.uf",
+    "tech-challenge-2fase.silver.meta_alfabetizacao_brasil",
+    "tech-challenge-2fase.silver.meta_alfabetizacao_uf",
+    "tech-challenge-2fase.silver.meta_alfabetizacao_municipio",
+    "tech-challenge-2fase.silver.metas_long",
+    "tech-challenge-2fase.silver.perfil_alunos_geografia",
+    "tech-challenge-2fase.silver.indicadores_integrados",
+    "tech-challenge-2fase.silver.indicador_microdados_municipio",
+    "tech-challenge-2fase.silver.validacao_microdados",
+    "tech-challenge-2fase.silver.eventos_stream_deduplicados"
+  ]
+}

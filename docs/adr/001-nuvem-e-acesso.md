@@ -1,28 +1,32 @@
-# ADR 001 - Nuvem e forma de acesso à fonte
+# ADR 001 — Nuvem e forma de acesso à fonte
 
-Status: proposta (validar com o grupo)
+**Status:** decisão adotada. A última execução GCP compartilhada é a Silver 2.0.4, em 29/12/2026 (`20261229T205441-dceb55`), registrada em `evidencias/silver_2.0.4_gcp.log`. A 1.4.2 permanece como evidência histórica com relatório JSON e medição de bytes.
 
 ## Contexto
 
-A Base dos Dados disponibiliza o dataset nativamente no BigQuery e também para download direto. As duas formas são aceitas; o que conta é a justificativa (arquitetura, custo, atualização da fonte).
+O Tech Challenge aceita acesso à fonte no BigQuery ou download direto. O grupo mantém GCP para batch, armazenamento e transformações.
 
-## Proposta
+## Decisão
 
-GCP, lendo direto do BigQuery público e exportando para Parquet no GCS (bronze).
+Consultar `basedosdados.br_inep_avaliacao_alfabetizacao` via BigQuery, exportar o snapshot Bronze para Parquet Snappy no GCS e expor os Parquets por External Tables no BigQuery. A Silver é processada no BigQuery.
 
-Motivos:
+## Justificativa e trade-offs
 
-- A fonte já está no BigQuery, então não há transferência entre nuvens nem egress.
-- Custo de leitura medido por dry run antes de cada extração.
-- Silver e Gold no BigQuery, que é onde a fase 3 vai consumir.
+- A fonte já está publicada no BigQuery; não é necessário transferir o dado bruto para outro provedor.
+- O GCS mantém os snapshots históricos por `run_id`.
+- External Tables evitam duplicar os objetos Parquet no dataset do BigQuery, mas as consultas sobre eles continuam processando bytes.
+- Batch é controlado por dry-run + `maximum_bytes_billed`; Silver tem o mesmo controle individual e agregado.
+- Bucket GCS e dataset BigQuery precisam compartilhar a localização para a External Table.
+- A execução em uma localização do GCP diferente da fonte pode aumentar latência/custo de transferência em fluxos futuros; as medições devem ser registradas.
 
-## Pontos a medir e registrar
+## Atualização da fonte
 
-- Bytes escaneados por tabela (com `SELECT *` e com as colunas que de fato usamos)
-- Tamanho dos Parquet no GCS
-- O que muda quando a fonte publicar um novo ano: _TODO_
+Nova execução batch escreve um novo `run_id`, sem remover objetos anteriores. A sincronização seleciona o último run_id que contém todas as sete entidades e atualiza as referências externas. Se não houver snapshot completo, sincronização falha sem misturar execuções diferentes.
 
-## Alternativas consideradas
+## Evidência de execução
 
-- Download dos arquivos + AWS (S3/Glue/Athena): _TODO prós e contras_
-- Multi cloud: _TODO, se for o caso discutir egress, billing duplo, IAM duplo_
+A Silver 2.0.4 foi executada no projeto `tech-challenge-2fase` em 29/12/2026 (`run_id=20261229T205441-dceb55`) e publicou 13 tabelas. O log está em `evidencias/silver_2.0.4_gcp.log`. A medição de 1.776.782.660 bytes pertence à execução histórica 1.4.2, não à 2.0.4. A execução controlada `20261228T223507-5393f6` demonstra a reprovação do Quality Gate, com resultados persistidos e sem publicação.
+
+## Custo
+
+Os bytes processados e os limites de cobrança são registrados em `docs/finops.md`. Custo monetário mensal de GCS, BigQuery e Pub/Sub permanece pendente de conciliação com Billing/SKU e de uma cadência de produção definida; não se infere custo monetário apenas dos bytes processados.

@@ -1,0 +1,26 @@
+Revisão local — Silver 2.0.5
+Data: 29/12/2026
+Ambiente: Python 3.13.5; projeto declara Python >=3.12.
+
+Comandos executados na raiz do repositório:
+
+PYTHONPATH=src python -m pytest -q
+Resultado: 57 passed.
+
+python -m compileall -q src tests
+Resultado: concluído sem erros.
+
+Validações adicionais:
+- 135 verificações estruturadas em sql/silver/qualidade.sql (109 bloqueantes e 26 informativas).
+- 16 comandos SQL completos em qualidade.sql; parâmetros substituídos sem marcadores pendentes.
+- volume.sql renderizado como um comando completo.
+- Os 13 SQLs numerados de transformação são byte a byte idênticos aos da versão 2.0.4 executada no GCP; há teste de hash para preservar esse contrato.
+- Testes cobrem separador de comentários/textos, execução integral por consulta, limites de qualidade, persistência do Quality Gate e bloqueio antes da publicação.
+
+Não executado nesta revisão:
+- Dry-run ou execução GCP da versão 2.0.5: não há ADC/credencial da equipe neste ambiente. A última execução real compartilhada é a 2.0.4.
+- terraform fmt/validate/plan/apply: Terraform CLI não está instalado.
+- Ruff: Ruff não está instalado.
+- Billing: não foram obtidos novos preços/valores monetários.
+
+A aprovação local não substitui a reexecução da 2.0.5 no BigQuery.
